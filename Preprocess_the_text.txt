@@ -1,0 +1,45 @@
+import nltk
+import re
+import heapq
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize, sent_tokenize
+text = " Text Summarization is an important application of Natural
+Language Processing. It is used to reduce large amounts of text into
+shorter versions while preserving the main meaning of the content.
+There are two main types of summarizations: extractive and
+abstractive summarization."
+# Remove special characters and digits
+clean_text = re.sub(r'[^a-zA-Z\s]', '', text)
+print(clean_text)
+#Tokenize into sentences
+sentences = sent_tokenize(clean_text)
+print(sentences)
+# Word tokenization and stopword removal
+stop_words = set(stopwords.words('english'))
+word_frequencies = {}
+for word in word_tokenize(clean_text.lower()):
+if word not in stop_words:
+if word not in word_frequencies:
+word_frequencies[word] = 1
+else:
+word_frequencies[word] += 1
+# Normalize word frequencies
+max_frequency = max(word_frequencies.values())
+for word in word_frequencies:
+word_frequencies[word] /= max_frequency
+# Score sentences
+sentence_scores = {}
+for sentence in sentences:
+for word in word_tokenize(sentence.lower()):
+if word in word_frequencies:
+if sentence not in sentence_scores:
+sentence_scores[sentence] = word_frequencies[word]
+else:
+sentence_scores[sentence] += word_frequencies[word]
+# Select top 2 sentences as summary
+summary_sentences = heapq.nlargest(2, sentence_scores,
+key=sentence_scores.get)
+summary = ' '.join(summary_sentences)
+print("Original Text:\n", text)
+print("\nCleaned Text:\n", clean_text)
+print("\nSummary:\n", summary)

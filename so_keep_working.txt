@@ -1,0 +1,74 @@
+import nltk
+import string
+import re
+import matplotlib.pyplot as plt
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize, sent_tokenize
+from nltk.probability import FreqDist
+
+# Given paragraph
+text = """
+So, keep working. Keep striving. Never give up. Fall down seven times, get up eight.
+Ease is a greater threat to progress than hardship. Ease is a greater threat to progress than hardship.
+So, keep moving, keep growing, keep learning. See you at work.
+"""
+
+# -------------------------------
+# Remove special characters & digits
+# -------------------------------
+clean_text = re.sub('[^a-zA-Z ]', '', text)
+
+print("Cleaned Text:")
+print(clean_text)
+
+# Sentence Tokenization
+sentences = sent_tokenize(text)
+print("\nSentences:")
+print(sentences)
+
+# Word Tokenization
+words = word_tokenize(clean_text)
+print("\nWords:")
+print(words)
+
+# Remove Stopwords & Punctuation
+stop_words = set(stopwords.words('english'))
+filtered_words = [
+    word.lower() for word in words
+    if word.lower() not in stop_words and word not in string.punctuation
+]
+
+print("\nFiltered Words (No Stopwords):")
+print(filtered_words)
+
+# Frequency Distribution
+freq_dist = FreqDist(filtered_words)
+print("\nWord Frequency Distribution:")
+print(freq_dist)
+
+# Plot Frequency Distribution
+plt.figure()
+freq_dist.plot(10)
+plt.title("Top Word Frequencies")
+plt.show()
+
+# -------------------------------
+# Extractive Summarization
+# -------------------------------
+sentence_scores = {}
+
+for sent in sentences:
+    for word in word_tokenize(sent.lower()):
+        if word in freq_dist:
+            if sent not in sentence_scores:
+                sentence_scores[sent] = freq_dist[word]
+            else:
+                sentence_scores[sent] += freq_dist[word]
+
+# Select top 3 sentences
+summary_sentences = sorted(sentence_scores, key=sentence_scores.get, reverse=True)[:3]
+
+summary = " ".join(summary_sentences)
+
+print("\nSummary:")
+print(summary)

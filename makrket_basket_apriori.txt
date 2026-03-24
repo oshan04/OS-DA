@@ -1,0 +1,102 @@
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+# Load dataset
+df = pd.read_csv('Market_Basket_Optimisation.csv', header=None)
+
+print("First 5 rows:")
+print(df.head())
+
+print("\nShape of dataset:")
+print(df.shape)
+
+# -------------------------------
+# Preprocessing (remove null values)
+# -------------------------------
+transactions = []
+
+for i in range(len(df)):
+    t = []
+    for j in range(df.shape[1]):
+        item = df.iloc[i, j]
+        if pd.notna(item):
+            t.append(str(item))
+    transactions.append(t)
+
+# Just for understanding
+print("\nSample Transactions:")
+print(transactions[1])
+print(transactions[10])
+
+# Find max length transaction
+max_len = 0
+for t in transactions:
+    if len(t) > max_len:
+        maxt = t
+        max_len = len(t)
+
+print("\nMaximum transaction length:", max_len)
+print("Transaction with max length:", maxt)
+
+# -------------------------------
+# Convert categorical to numeric
+# -------------------------------
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+
+df = pd.DataFrame(te_array, columns=te.columns_)
+
+print("\nOne-Hot Encoded Data:")
+print(df.head())
+
+# -------------------------------
+# Apply Apriori Algorithm
+# -------------------------------
+freq_items = apriori(df, min_support=0.05, use_colnames=True)
+
+# Add length column
+freq_items['length'] = freq_items['itemsets'].apply(lambda x: len(x))
+
+print("\nFrequent Itemsets:")
+print(freq_items)
+
+# Filter itemsets of length 2
+print("\nFrequent Itemsets of length 2:")
+print(freq_items[(freq_items['length'] == 2) & (freq_items['support'] >= 0.05)])
+
+# -------------------------------
+# Association Rules
+# -------------------------------
+rules = association_rules(freq_items, metric='confidence', min_threshold=0.2)
+
+print("\nAssociation Rules:")
+print(rules)
+
+# Sort rules
+rules = rules.sort_values(['support', 'confidence'], ascending=[False, False])
+
+print("\nSorted Rules:")
+print(rules)
+
+# Extract support & confidence
+support_values = rules['support']
+print("\nSupport Values:")
+print(support_values)
+
+confidence_values = rules['confidence']
+print("\nConfidence Values:")
+print(confidence_values)
+
+# -------------------------------
+# Repeat with different min_support
+# -------------------------------
+freq_items2 = apriori(df, min_support=0.02, use_colnames=True)
+
+print("\nFrequent Itemsets (min_support=0.02):")
+print(freq_items2.head())
+
+rules2 = association_rules(freq_items2, metric='confidence', min_threshold=0.2)
+
+print("\nAssociation Rules (min_support=0.02):")
+print(rules2.head())

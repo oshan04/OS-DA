@@ -1,0 +1,68 @@
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+df = pd.read_csv('groceries.csv', header=None)  # no header dataset
+df.head()
+df.shape
+
+transactions = []
+
+for i in range(len(df)):
+    t = []
+    for j in range(df.shape[1]):
+        item = df.iloc[i, j]
+        if pd.notna(item):          # remove NaN
+            t.append(str(item))
+    transactions.append(t)
+
+## Just for understanding
+print(transactions[1])
+print(transactions[10])
+
+max_len = 0
+for t in transactions:
+    if len(t) > max_len:
+        maxt = t
+        max_len = len(t)
+
+print(max_len)
+print(maxt)
+
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+
+df = pd.DataFrame(te_array, columns=te.columns_)
+
+df
+
+freq_items = apriori(df, min_support=0.01, use_colnames=True)
+
+freq_items['length'] = freq_items['itemsets'].apply(lambda x: len(x))
+
+print(freq_items)
+
+freq_items[(freq_items['length'] == 2) & (freq_items['support'] >= 0.01)]
+
+rules = association_rules(freq_items, metric='confidence', min_threshold=0.2)
+
+print(rules)
+
+rules = rules.sort_values(['support', 'confidence'], ascending=[False, False])
+
+print(rules)
+
+support_values = rules['support']
+print(support_values)
+
+confidence_values = rules['confidence']
+print(confidence_values)
+
+# Repeat with different min_support
+freq_items2 = apriori(df, min_support=0.02, use_colnames=True)
+
+print(freq_items2)
+
+rules2 = association_rules(freq_items2, metric='confidence', min_threshold=0.2)
+
+print(rules2)

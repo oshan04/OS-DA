@@ -1,0 +1,54 @@
+import nltk
+nltk.download('vader_lexicon')
+
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
+
+vader_analyzer = SentimentIntensityAnalyzer()
+
+# -------------------------------
+# Example 1
+# -------------------------------
+text1 = "I enjoy listening to music"
+print("Review 1:")
+print(vader_analyzer.polarity_scores(text1))
+
+# -------------------------------
+# Example 2
+# -------------------------------
+text2 = "I take a walk in the park everyday"
+print("\nReview 2:")
+print(vader_analyzer.polarity_scores(text2))
+
+# -------------------------------
+# Percentage Ratings
+# -------------------------------
+result1 = vader_analyzer.polarity_scores(text1)
+
+print("\nReview 1 Percentage:")
+print("The sentence is rated as ", result1['pos']*100, "% Positive")
+print("The sentence is rated as ", result1['neg']*100, "% Negative")
+print("The sentence is rated as ", result1['neu']*100, "% Neutral")
+
+result2 = vader_analyzer.polarity_scores(text2)
+
+print("\nReview 2 Percentage:")
+print("The sentence is rated as ", result2['pos']*100, "% Positive")
+print("The sentence is rated as ", result2['neg']*100, "% Negative")
+print("The sentence is rated as ", result2['neu']*100, "% Neutral")
+
+# -------------------------------
+# Final Sentiment
+# -------------------------------
+if result1['compound'] >= 0.05:
+    print("\nReview 1 Overall rating is Positive")
+elif result1['compound'] <= -0.05:
+    print("\nReview 1 Overall rating is Negative")
+else:
+    print("\nReview 1 Overall rating is Neutral")
+
+if result2['compound'] >= 0.05:
+    print("Review 2 Overall rating is Positive")
+elif result2['compound'] <= -0.05:
+    print("Review 2 Overall rating is Negative")
+else:
+    print("Review 2 Overall rating is Neutral")

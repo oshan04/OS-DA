@@ -1,0 +1,51 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+np.random.seed(42)
+
+
+data = pd.DataFrame({
+    "Level": range(1, 11),
+})
+
+
+data["Salary"] = 5000 * data["Level"] + np.random.randint(-2000, 2000, 10)
+
+print("First 5 rows of dataset:")
+print(data.head())
+
+
+X = data[["Level"]]
+y = data["Salary"]
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42)
+
+print("\nTraining set (X_train):")
+print(X_train)
+
+print("\nTesting set (X_test):")
+print(X_test)
+
+print("\nTraining target (y_train):")
+print(y_train)
+
+print("\nTesting target (y_test):")
+print(y_test)
+
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+plt.scatter(X_train, y_train, color="Green")
+plt.plot(X_train, model.predict(X_train), color="Red")
+
+plt.xlabel("Position Level")
+plt.ylabel("Salary")
+plt.title("Linear Regression: Level vs Salary")
+
+plt.show()

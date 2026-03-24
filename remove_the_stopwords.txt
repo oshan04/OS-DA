@@ -1,0 +1,40 @@
+import nltk
+import string
+import matplotlib.pyplot as plt
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize, sent_tokenize
+from nltk.probability import FreqDist
+# Sample paragraph
+text = """
+Natural Language Processing is a fascinating field of artificial
+intelligence.
+It helps computers understand, interpret, and generate human language.
+NLP is widely used in chatbots, machine translation, sentiment analysis,
+and many other applications.
+"""
+
+# Sentence Tokenization
+sentences = sent_tokenize(text)
+print("Sentences:")
+print(sentences)
+# Word Tokenization
+words = word_tokenize(text)
+print("\nWords:")
+print(words)
+# Remove Stopwords & Punctuation
+stop_words = set(stopwords.words('english'))
+filtered_words = [
+word.lower() for word in words
+if word.lower() not in stop_words and word not in string.punctuation
+]
+print("\nFiltered Words (No Stopwords):")
+print(filtered_words)
+# Frequency Distribution
+freq_dist = FreqDist(filtered_words)
+print("\nWord Frequency Distribution:")
+print(freq_dist)
+# Plot Frequency Distribution
+plt.figure()
+freq_dist.plot(10)
+plt.title("Top 10 Word Frequencies")
+plt.show()
